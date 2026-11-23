@@ -37,13 +37,20 @@
 <script>
   // 이 페이지에는 데이터가 저장되지 않습니다. 비품 정보는 QR 주소(# 뒤)에만 들어 있습니다.
   var APP_URL = 'https://claude.ai/artifact/SwRab6ZPGL1sjWyuUs13rt';
+  function b64(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
   function dec(s) {
     try {
-      s = s.replace(/-/g, '+').replace(/_/g, '/');
-      while (s.length % 4) s += '=';
-      var bin = atob(s), bytes = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return JSON.parse(new TextDecoder().decode(bytes));
+      if (s.charAt(0) === '1') {   // 새 형식: ID|이름|관리번호|위치|사용자|모델명
+        var f = b64(s.slice(1)).split('|');
+        return { i: f[0], n: f[1], no: f[2], l: f[3], u: f[4], m: f[5] };
+      }
+      return JSON.parse(b64(s));   // 이전 형식(JSON)
     } catch (e) { return null; }
   }
   function hex(str) {
